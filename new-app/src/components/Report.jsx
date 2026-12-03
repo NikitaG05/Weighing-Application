@@ -7,6 +7,7 @@ import WeighmentImageGallery from "./WeighmentImageGallery";
 
 const columns = [
   ["TicketNo", "Ticket No."],
+  ["Status", "Status"],
   ["SiteName", "Site"],
   ["WBName", "Weighbridge"],
   ["VehicleNo", "Vehicle No."],
@@ -24,6 +25,7 @@ const columns = [
 
 // Convert Spring Boot camelCase fields to table fields.
 const normalizeRecord = (record) => ({
+  Status: String(record.status ?? record.Status ?? "UNKNOWN").toUpperCase(),
     sourceTransactionId:
     record.sourceTransactionId ??
     record.SourceTransactionId ??
@@ -67,6 +69,7 @@ function Reports({ accessToken }) {
   const [loading, setLoading] = useState(false);
 
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [pageSize, setPageSize] = useState(10);
@@ -201,9 +204,9 @@ function Reports({ accessToken }) {
           (!fromDate || ticketDate >= fromDate) &&
           (!toDate || ticketDate <= toDate));
 
-      return matchesSearch && matchesDate;
+      return matchesSearch && matchesDate && (statusFilter === "ALL" || record.Status === statusFilter);
     });
-  }, [records, search, fromDate, toDate, invalidDateRange]);
+  }, [records, search, fromDate, toDate, invalidDateRange, statusFilter]);
 
   // Pagination.
   const totalPages = Math.max(
@@ -242,7 +245,7 @@ function Reports({ accessToken }) {
 };
 
   const clearFilters = () => {
-    setSearch("");
+    setSearch(""); setStatusFilter("ALL");
     setFromDate("");
     setToDate("");
     setPage(1);
@@ -253,7 +256,7 @@ function Reports({ accessToken }) {
       <h2>Weighment Reports</h2>
 
       <p>
-        Completed weighment records synchronized from TareX Desktop.
+        Weighment records synchronized from TareX Desktop.
       </p>
 
       <div className="reports-filter" style={{ maxWidth: 360, marginBottom: 20 }}>
@@ -281,7 +284,7 @@ function Reports({ accessToken }) {
         {sitesError && <p role="alert">{sitesError}</p>}
       </div>
 
-      <div className="reports-filters">
+      <div className="reports-filters"><div className="reports-filter"><label htmlFor="report-status">Transaction Status</label><select id="report-status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }}><option value="ALL">All Statuses</option><option value="COMPLETED">Completed</option><option value="PENDING">Pending</option><option value="SINGLE_ENTRY">Single Entry</option><option value="EMPTY_OUT">Empty Out</option><option value="UNKNOWN">Unknown</option></select></div>
         <div className="reports-filter">
           <label htmlFor="report-search">
             Search records
@@ -373,7 +376,7 @@ function Reports({ accessToken }) {
         <div className="reports-table-wrapper">
           <table className="reports-table">
             <caption>
-              Completed weighment records
+              Weighment records
             </caption>
 
             <thead>

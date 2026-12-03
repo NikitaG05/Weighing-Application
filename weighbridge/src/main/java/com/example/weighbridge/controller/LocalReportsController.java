@@ -45,7 +45,7 @@ public class LocalReportsController {
         }
 
         List<WeighmentRecord> records =
-                repository.findBySiteIdAndCompletedTrueAndDeletedFalseAndCloudHiddenFalseOrderByTicketDateDesc(siteId);
+                repository.findBySiteIdAndDeletedFalseAndCloudHiddenFalseOrderByTicketDateDesc(siteId);
 
         Set<Long> missingSiteIds = records.stream()
                 .filter(record -> record.getWbName() == null

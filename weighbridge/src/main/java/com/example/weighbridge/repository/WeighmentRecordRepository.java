@@ -36,13 +36,11 @@ public interface WeighmentRecordRepository
                 Long siteId
         );
 
-   List<WeighmentRecord>
-        findBySiteIdAndCompletedTrueAndDeletedFalseAndCloudHiddenFalseOrderByTicketDateDesc(
-                Long siteId
-        );
+   @Query("SELECT w FROM WeighmentRecord w WHERE w.siteId = :siteId AND w.completed = true AND w.deleted = false AND w.cloudHidden = false AND (w.status IS NULL OR TRIM(w.status) = '' OR UPPER(TRIM(w.status)) = 'COMPLETED') ORDER BY w.ticketDate DESC")
+    List<WeighmentRecord> findBySiteIdAndCompletedTrueAndDeletedFalseAndCloudHiddenFalseOrderByTicketDateDesc(@Param("siteId") Long siteId);
 
-        List<WeighmentRecord>
-    findByCompletedTrueAndDeletedFalseAndCloudHiddenFalseOrderByTicketDateDesc();
+        @Query("SELECT w FROM WeighmentRecord w WHERE w.completed = true AND w.deleted = false AND w.cloudHidden = false AND (w.status IS NULL OR TRIM(w.status) = '' OR UPPER(TRIM(w.status)) = 'COMPLETED') ORDER BY w.ticketDate DESC")
+    List<WeighmentRecord> findByCompletedTrueAndDeletedFalseAndCloudHiddenFalseOrderByTicketDateDesc();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""

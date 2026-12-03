@@ -6,6 +6,7 @@ import "../../style/Report.css";
 
 const columns = [
   ["TicketNo", "Ticket No."],
+  ["Status", "Status"],
   ["WBName", "Weighbridge"],
   ["VehicleNo", "Vehicle No."],
   ["PartyName", "Party"],
@@ -21,6 +22,7 @@ const columns = [
 ];
 
 const normalizeRecord = (record) => ({
+  Status: String(record.status ?? record.Status ?? "UNKNOWN").toUpperCase(),
   TicketNo: record.ticketNo ?? record.TicketNo,
   WBName: record.wbName ?? record.WBName ?? "",
   VehicleNo: record.vehicleNo ?? record.VehicleNo,
@@ -42,6 +44,7 @@ function Reports({ siteId, readOnly = false }) {
   const [loading, setLoading] = useState(false);
 
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [pageSize, setPageSize] = useState(10);
@@ -58,7 +61,7 @@ function Reports({ siteId, readOnly = false }) {
     setError("");
 
     try {
-      const data = await (readOnly ? getUserWeighments(siteId).then(rows => rows.filter(r => r.completed === true && r.deleted !== true)) : weighmentReportApi.getLocalReports(siteId));
+      const data = await (readOnly ? getUserWeighments(siteId).then(rows => rows.filter(r => r.deleted !== true)) : weighmentReportApi.getLocalReports(siteId));
 
       const normalized = Array.isArray(data)
         ? data.map(normalizeRecord)
@@ -110,9 +113,9 @@ function Reports({ siteId, readOnly = false }) {
           (!fromDate || ticketDate >= fromDate) &&
           (!toDate || ticketDate <= toDate));
 
-      return matchesSearch && matchesDate;
+      return matchesSearch && matchesDate && (statusFilter === "ALL" || record.Status === statusFilter);
     });
-  }, [records, search, fromDate, toDate, invalidDateRange]);
+  }, [records, search, fromDate, toDate, invalidDateRange, statusFilter]);
 
   const totalPages = Math.max(
     1,
@@ -128,7 +131,7 @@ function Reports({ siteId, readOnly = false }) {
   );
 
   const clearFilters = () => {
-    setSearch("");
+    setSearch(""); setStatusFilter("ALL");
     setFromDate("");
     setToDate("");
     setPage(1);
@@ -137,9 +140,9 @@ function Reports({ siteId, readOnly = false }) {
   return (
     <div className="reports">
       <h2>Weighment Reports</h2>
-      <p>Completed weighment records synchronized from TareX Desktop.</p>
+      <p>Weighment records synchronized from TareX Desktop.</p>
 
-      <div className="reports-filters">
+      <div className="reports-filters"><div className="reports-filter"><label htmlFor="report-status">Transaction Status</label><select id="report-status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }}><option value="ALL">All Statuses</option><option value="COMPLETED">Completed</option><option value="PENDING">Pending</option><option value="SINGLE_ENTRY">Single Entry</option><option value="EMPTY_OUT">Empty Out</option><option value="UNKNOWN">Unknown</option></select></div>
         <div className="reports-filter">
           <label htmlFor="report-search">Search records</label>
           <input
