@@ -82,15 +82,7 @@ function WeighmentAnalytics({ siteId, readOnly = false }) {
   }, [siteId, readOnly]);
 
   const analytics = useMemo(() => {
-    const active = records.filter(
-      (record) => record.deleted !== true
-    );
-
-    const completed = active.filter(
-      (record) => record.completed === true
-    );
-
-    const pending = active.length - completed.length;
+    const today = new Date(); const days = Array.from({ length: 10 }, (_, i) => { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 9 + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }); const getStatus = (r) => String(r.status ?? "UNKNOWN").trim().toUpperCase(); const active = records.filter(r => r.deleted !== true && r.cloudHidden !== true && getStatus(r) !== "CANCELLED" && days.includes(getTicketDay(r.ticketDate))); const completed = active.filter(r => getStatus(r) === "COMPLETED"); const pending = active.filter(r => getStatus(r) === "PENDING").length; const singleEntry = active.filter(r => getStatus(r) === "SINGLE_ENTRY").length; const emptyOut = active.filter(r => getStatus(r) === "EMPTY_OUT").length; const unknown = active.length - completed.length - pending - singleEntry - emptyOut;
 
     const totalNetWeight = completed.reduce(
       (sum, record) =>
@@ -98,7 +90,7 @@ function WeighmentAnalytics({ siteId, readOnly = false }) {
       0
     );
 
-    const dailyMap = new Map();
+    const dailyMap = new Map(days.map(day => [day, 0]));
     const productMap = new Map();
     const partyMap = new Map();
 
@@ -156,14 +148,14 @@ function WeighmentAnalytics({ siteId, readOnly = false }) {
     return {
       total: active.length,
       completed: completed.length,
-      pending,
+      pending, singleEntry, emptyOut, unknown,
       totalNetWeight,
       dailyData,
       productData,
       partyData,
       statusData: [
         { name: "Completed", value: completed.length },
-        { name: "Pending", value: pending },
+        { name: "Pending", value: pending }, { name: "Single Entry", value: singleEntry }, { name: "Empty Out", value: emptyOut }, { name: "Unknown", value: unknown },
       ].filter((item) => item.value > 0),
     };
   }, [records]);
@@ -181,7 +173,7 @@ function WeighmentAnalytics({ siteId, readOnly = false }) {
       <div className="wa-heading">
         <h2>Weighment Analytics</h2>
         <p>
-          Site-wise statistics from synchronized MySQL
+          Last 10 calendar days of site-wise statistics from synchronized MySQL
           weighment records.
         </p>
       </div>
@@ -190,7 +182,7 @@ function WeighmentAnalytics({ siteId, readOnly = false }) {
         {[
           ["Total Weighments", analytics.total],
           ["Completed", analytics.completed],
-          ["Pending", analytics.pending],
+          ["Pending", analytics.pending], ["Single Entry", analytics.singleEntry], ["Empty Out", analytics.emptyOut], ["Unknown Status", analytics.unknown],
           [
             "Total Net Weight",
             formatNumber(analytics.totalNetWeight),
@@ -203,14 +195,14 @@ function WeighmentAnalytics({ siteId, readOnly = false }) {
         ))}
       </div>
 
-      {analytics.total === 0 ? (
+      {analytics.dailyData.length === 0 ? (
         <div className="wa-panel">
           No synchronized weighment records found.
         </div>
       ) : (
         <div className="wa-charts">
           <section className="wa-panel">
-            <h3>Daily Weighment Trend</h3>
+            <h3>Daily Weighment Trend - Last 10 Days</h3>
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={analytics.dailyData}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -248,7 +240,7 @@ function WeighmentAnalytics({ siteId, readOnly = false }) {
           </section>
 
           <section className="wa-panel">
-            <h3>Completed vs Pending</h3>
+            <h3>Transaction Status Distribution</h3>
             <ResponsiveContainer width="100%" height={280}>
               <PieChart>
                 <Pie
@@ -260,10 +252,10 @@ function WeighmentAnalytics({ siteId, readOnly = false }) {
                   outerRadius={95}
                   label
                 >
-                  {analytics.statusData.map((item, index) => (
+                  {analytics.statusData.map((item) => (
                     <Cell
                       key={item.name}
-                      fill={COLORS[index % COLORS.length]}
+                      fill={COLORS[["Completed", "Pending", "Single Entry", "Empty Out", "Unknown"].indexOf(item.name)]}
                     />
                   ))}
                 </Pie>

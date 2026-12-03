@@ -322,6 +322,16 @@ public class WeighmentSyncService {
         validatePrecision(request.tareWeight(), "Tare weight");
         validatePrecision(request.netWeight(), "Net weight");
 
+        boolean singleWeightTransaction = "SINGLE_ENTRY".equalsIgnoreCase(request.status()) || "EMPTY_OUT".equalsIgnoreCase(request.status());
+        if (singleWeightTransaction && !Boolean.TRUE.equals(request.deleted())) {
+            if (!Boolean.TRUE.equals(request.completed())) {
+                throw badRequest("Single Entry and Empty Out must be closed transactions");
+            }
+            if ((request.grossWeight().signum() > 0) == (request.tareWeight().signum() > 0)) {
+                throw badRequest("Single Entry and Empty Out require exactly one positive weight");
+            }
+        }
+
         if (Boolean.TRUE.equals(request.completed())) {
 
             if (request.netWeight() == null) {
