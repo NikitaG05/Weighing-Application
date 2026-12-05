@@ -388,7 +388,7 @@ public class WeighmentSyncService {
                 record.getSourceTransactionId(),
                 record.getSourceRevision(),
                 record.getTicketNo(),
-                resolveWeighbridgeName(record),
+                record.getWbName(),
                 record.getVehicleNo(),
                 record.getPartyName(),
                 record.getProductName(),
