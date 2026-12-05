@@ -259,6 +259,7 @@ export default function UserDashboard({ username, onLogout }) {
     ["dashboard", "Dashboard", "dashboard", []],
     ["master", "Master", "masters", ["parties", "vehicles", "products"]],
     ["reportGroup", "Reports", "reports", ["weighments", "reports"]],
+    ["analytics", "Analytics", "analytics", []],
     ["status", "Status", "check", []]
   ].map(([id, label, icon, children]) => (
     <div key={id}>
@@ -289,7 +290,7 @@ export default function UserDashboard({ username, onLogout }) {
     </div>
   ))}
 </nav>
-        
+
       </aside>
 
       <div className="admin-workspace">
@@ -322,7 +323,7 @@ export default function UserDashboard({ username, onLogout }) {
 
         <main className="admin-main-area">
           <div className="admin-content">
-            {active !== "appearance" && active !== "weighments" && active !== "status" &&
+            {active !== "appearance" && active !== "weighments" && active !== "status" && active !== "analytics" &&
               <div className="wa-site-selector">
                 <label>Weighbridge Site
                   <select className="wa-site-select" value={siteId} disabled={sitesLoading || !sites.length}
@@ -339,8 +340,9 @@ export default function UserDashboard({ username, onLogout }) {
             {active === "appearance" && <ThemeSelector />}
             {active === "status" && <UserWeighbridgeStatus />}
             {active === "weighments" && <UserWeighments />}
+            {active === "analytics" && <WeighmentAnalytics readOnly />}
 
-            {active !== "appearance" && active !== "weighments" && active !== "status" && (
+            {active !== "appearance" && active !== "weighments" && active !== "status" && active !== "analytics" && (
               sitesLoading ? <p>Loading assigned sites...</p> :
               !siteId ? <p>No weighbridge site assigned to your account.</p> :
               <>
@@ -423,7 +425,7 @@ export default function UserDashboard({ username, onLogout }) {
                 )}
 
                 {active === "reports" && <WeighmentReports key={siteId} siteId={siteId} readOnly />}
-                {active === "analytics" && <WeighmentAnalytics key={siteId} siteId={siteId} readOnly />}
+
               </>
             )}
           </div>
