@@ -47,35 +47,6 @@ public class LocalReportsController {
         List<WeighmentRecord> records =
                 repository.findBySiteIdAndDeletedFalseAndCloudHiddenFalseOrderByTicketDateDesc(siteId);
 
-        Set<Long> missingSiteIds = records.stream()
-                .filter(record -> record.getWbName() == null
-                        || record.getWbName().isBlank())
-                .map(WeighmentRecord::getSiteId)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-
-        if (!missingSiteIds.isEmpty()) {
-            Map<Long, SiteMaster> sites = siteRepository
-                    .findAllById(missingSiteIds)
-                    .stream()
-                    .collect(Collectors.toMap(
-                            SiteMaster::getId,
-                            Function.identity()
-                    ));
-
-            records.forEach(record -> {
-                if (record.getWbName() == null
-                        || record.getWbName().isBlank()) {
-
-                    SiteMaster site = sites.get(record.getSiteId());
-
-                    if (site != null) {
-                        record.setWbName(site.getSiteName());
-                    }
-                }
-            });
-        }
-
         return ResponseEntity.ok(records);
     }
 }
