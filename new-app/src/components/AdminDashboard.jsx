@@ -739,29 +739,7 @@ function AdminDashboard({
                   <p>Analyze synchronized weighment transactions by site.</p>
                 </div>
                 <div className="master-content">
-                  <div className="wa-site-selector">
-                    <label htmlFor="weighbridge-site">
-                      Select Weighbridge Site
-                    </label>
-
-                    <select
-                      id="weighbridge-site"
-                      className="wa-site-select"
-                      value={selectedSiteId}
-                      onChange={(e) => setSelectedSiteId(e.target.value)}
-                    >
-                      <option value="">-- Select Site --</option>
-
-                      {sites.map((site) => (
-                        <option key={site.id} value={site.id}>
-                          {site.siteName}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  {selectedSiteId && !sitesError && (
-                    <WeighmentAnalytics key={selectedSiteId} siteId={Number(selectedSiteId)} />
-                  )}
+                  <WeighmentAnalytics />
                 </div>
               </div>
             )}
