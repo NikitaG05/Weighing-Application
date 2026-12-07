@@ -1,4 +1,4 @@
-﻿.wig-root {
+.wig-root {
   margin-top: 24px;
   padding-top: 18px;
   border-top: 1px solid #e2e8f0;
@@ -65,24 +65,9 @@
   font-size: 13px;
 }
 
-.wig-thumbnail {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: none;
-  background: transparent;
-  overflow: hidden;
-  border-radius: 6px;
-}
+.wig-thumbnail { display: block; width: 100%; padding: 0 !important; border: none !important; background: transparent !important; box-shadow: none !important; overflow: hidden; border-radius: 6px; }
 
-.wig-thumbnail img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: contain;
-  background: #0f172a;
-  cursor: zoom-in;
-}
+.wig-thumbnail img { display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; background: transparent; border: none; border-radius: 6px; cursor: zoom-in; }
 
 .wig-empty {
   padding: 18px;
