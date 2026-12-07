@@ -20,4 +20,8 @@ public interface SiteRepository
             Long id,
             Long userId
     );
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("SELECT s FROM SiteMaster s WHERE s.id = :id")
+    Optional<SiteMaster> findByIdForUpdate(@org.springframework.data.repository.query.Param("id") Long id);
 }
