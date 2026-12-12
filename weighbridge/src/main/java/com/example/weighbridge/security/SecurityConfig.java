@@ -167,6 +167,12 @@ public class SecurityConfig {
                                 "/api/activation/renew"
                         ).permitAll()
 
+// Public server identity challenge
+.requestMatchers(
+        HttpMethod.POST,
+        "/api/server-identity/challenge"
+).permitAll()
+
                         // Desktop synchronization APIs
                         // Only DESKTOP_SYNC tokens can access these routes
                         .requestMatchers(
