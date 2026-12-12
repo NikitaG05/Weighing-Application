@@ -1,7 +1,7 @@
 
 const API_BASE_URL = (
   process.env.REACT_APP_API_URL ||
-  "https://tarex-backend.onrender.com"
+  ""
 ).replace(/\/+$/, "");
 
 const getHeaders = () => {
