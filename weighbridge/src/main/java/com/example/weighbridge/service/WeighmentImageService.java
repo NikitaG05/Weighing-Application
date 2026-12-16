@@ -27,12 +27,12 @@ public class WeighmentImageService {
 
     private final WeighmentRecordRepository weighmentRepository;
     private final WeighmentImageRepository imageRepository;
-    private final SupabaseStorageService storageService;
+    private final ImageStorageService storageService;
 
     public WeighmentImageService(
             WeighmentRecordRepository weighmentRepository,
             WeighmentImageRepository imageRepository,
-            SupabaseStorageService storageService) {
+            ImageStorageService storageService) {
 
         this.weighmentRepository = weighmentRepository;
         this.imageRepository = imageRepository;
@@ -235,7 +235,7 @@ public class WeighmentImageService {
                 + "/" + imageType + "/";
 
         if (image.getStorageKey() == null
-                || !image.getStorageKey().startsWith(expectedPrefix)) {
+                || !storageService.getObjectKey(image.getStorageKey()).startsWith(expectedPrefix)) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "Invalid image storage reference"
